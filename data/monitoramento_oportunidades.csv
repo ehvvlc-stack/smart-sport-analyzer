@@ -1425,4 +1425,5 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19713839-6,2026-11-29 15:32:35,19713839,FC København x FC Midtjylland,32,6,0 x 0,BAIXA,FC København,66.0,32.0,50.0,43.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
 19713839-7,2026-11-29 15:37:35,19713839,FC København x FC Midtjylland,37,7,0 x 0,BAIXA,FC København,55.0,10.0,50.0,44.0,0.0,AO_VIVO,,,,ALTA,100.0,,0
 19713839-8,2026-11-29 15:42:35,19713839,FC København x FC Midtjylland,42,8,0 x 0,BAIXA,FC København,55.2,10.4,50.0,45.0,0.0,AO_VIVO,,,,ALTA,100.0,,0
-19722737-8,2026-11-29 15:42:35,19722737,Hearts x Celtic,40,8,0 x 0,BAIXA,Hearts,54.6,9.2,50.0,52.0,1.0,AO_VIVO,,,,ALTA,100.0,,4
+19722737-8,2026-11-29 15:47:35,19722737,Hearts x Celtic,40,8,0 x 0,BAIXA,Hearts,55.4,10.8,50.0,51.0,1.0,AO_VIVO,,,,ALTA,100.0,,4
+19713839-9,2026-11-29 15:47:35,19713839,FC København x FC Midtjylland,47,9,0 x 0,BAIXA,FC København,54.8,9.6,50.0,43.0,0.0,AO_VIVO,,,,ALTA,100.0,,0
