@@ -77,6 +77,16 @@ V44_TELEGRAM_EXPERIMENTAL_ATIVO = os.getenv(
 ).strip().lower() in {"1", "true", "sim", "yes", "on"}
 V44_ODD_MIN_TELEGRAM = 1.31
 V44_ODD_MAX_TELEGRAM = 2.00
+PRE_GOL_EXPERIMENTAL_ATIVO = os.getenv(
+    "PRE_GOL_EXPERIMENTAL_ATIVO", "1"
+).strip().lower() in {"1", "true", "sim", "yes", "on"}
+PRE_GOL_TELEGRAM_ATIVO = os.getenv(
+    "PRE_GOL_TELEGRAM_ATIVO", "0"
+).strip().lower() in {"1", "true", "sim", "yes", "on"}
+PRE_GOL_VALIDACAO_PATH = os.getenv(
+    "PRE_GOL_VALIDACAO_PATH", "data/validacao_pregol.csv"
+).strip()
+VERSAO_FILTRO_PRE_GOL = "PRE-GOL-01-0X0-MIN15-60-IND70-DNA60"
 RELATORIO_DIARIO_ATIVO = os.getenv("RELATORIO_DIARIO_ATIVO", "1").strip() == "1"
 RELATORIO_DIARIO_HORA = int(os.getenv("RELATORIO_DIARIO_HORA", "20"))
 RELATORIO_DIARIO_MINUTO = int(os.getenv("RELATORIO_DIARIO_MINUTO", "0"))
@@ -919,6 +929,16 @@ COLUNAS_VALIDACAO_APIFOOTBALL = [
     "gol_time_destaque_5_min", "gol_time_destaque_10_min", "status",
 ]
 
+COLUNAS_VALIDACAO_PRE_GOL = [
+    "id_sinal", "data_hora_alerta", "fixture_id", "jogo", "liga",
+    "minuto_alerta", "placar_alerta", "time_destaque", "indice_alerta",
+    "momento_10_min", "dna_pressao", "dna_score", "dna_motivos",
+    "novos_chutes_gol", "novos_escanteios", "novas_finalizacoes",
+    "qualidade_coleta", "versao_filtro", "previsao", "janela_minutos",
+    "minuto_avaliacao", "placar_avaliacao", "gol_na_janela",
+    "minuto_gol_detectado", "resultado", "status", "motivo",
+]
+
 
 def normalizar_numero_apifootball(valor):
     if valor is None:
@@ -1679,6 +1699,157 @@ def classificar_v44_proximo_gol(
         "até minuto 60; índice 70+; time destacado vencendo; odd abaixo de 2.00",
         "SIM",
     )
+
+
+def classificar_pre_gol(linha):
+    """Seleciona pressão ofensiva antes do primeiro gol, sem alterar o V4.4."""
+    minuto = int(numero_af(linha.get("minuto", 0)))
+    indice = numero_af(linha.get("indice_destaque", 0))
+    dna_score = numero_af(linha.get("dna_score", 0))
+    placar = str(linha.get("placar", "")).strip()
+    qualidade = str(linha.get("qualidade_coleta", "")).strip().upper()
+    nivel = str(linha.get("nivel_pressao", "")).strip().upper()
+    dna = str(linha.get("dna_pressao", "")).strip().upper()
+    bloqueios = []
+    if placar != "0 x 0":
+        bloqueios.append("placar diferente de 0 x 0")
+    if minuto < 15 or minuto > 60:
+        bloqueios.append("minuto fora da faixa 15–60")
+    if qualidade != "ALTA":
+        bloqueios.append("qualidade de coleta abaixo de ALTA")
+    if nivel != "ALTA":
+        bloqueios.append("pressão geral diferente de ALTA")
+    if dna != "PERIGOSA":
+        bloqueios.append("DNA diferente de PERIGOSA")
+    if dna_score < 60:
+        bloqueios.append("DNA score abaixo de 60")
+    if indice < 70:
+        bloqueios.append("índice abaixo de 70")
+    if bloqueios:
+        return False, "; ".join(bloqueios)
+    return True, (
+        "0 x 0; minuto 15–60; dados ALTA; pressão ALTA; "
+        "índice 70+; DNA PERIGOSA 60+"
+    )
+
+
+def atualizar_validacao_pre_gol(linha):
+    """Conclui a simulação quando sai gol ou após a janela de 10 minutos."""
+    if not PRE_GOL_EXPERIMENTAL_ATIVO:
+        return False
+    df = ler_csv_github_generico(
+        PRE_GOL_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL
+    )
+    if df.empty:
+        return False
+    mascara = (
+        df["fixture_id"].astype(str).eq(str(linha.get("fixture_id")))
+        & df["status"].astype(str).str.upper().eq("ACOMPANHANDO")
+    )
+    if not mascara.any():
+        return False
+    minuto_atual = int(numero_af(linha.get("minuto", 0)))
+    gols_atuais = total_gols_af(linha.get("placar", "0 x 0"))
+    mudou = False
+    for idx in df.index[mascara]:
+        minuto_alerta = int(numero_af(df.at[idx, "minuto_alerta"], 0))
+        delta_min = minuto_atual - minuto_alerta
+        if gols_atuais is not None and gols_atuais > 0 and delta_min <= 10:
+            df.at[idx, "minuto_avaliacao"] = minuto_atual
+            df.at[idx, "placar_avaliacao"] = linha.get("placar", "")
+            df.at[idx, "gol_na_janela"] = "SIM"
+            df.at[idx, "minuto_gol_detectado"] = minuto_atual
+            df.at[idx, "resultado"] = "ACERTO"
+            df.at[idx, "status"] = "CONCLUÍDO"
+            df.at[idx, "motivo"] = "gol detectado em até 10 minutos"
+            mudou = True
+        elif delta_min >= 10:
+            df.at[idx, "minuto_avaliacao"] = minuto_atual
+            df.at[idx, "placar_avaliacao"] = linha.get("placar", "")
+            df.at[idx, "gol_na_janela"] = "NÃO"
+            df.at[idx, "resultado"] = "ERRO"
+            df.at[idx, "status"] = "CONCLUÍDO"
+            df.at[idx, "motivo"] = "nenhum gol detectado na janela de 10 minutos"
+            mudou = True
+    if mudou:
+        ok = salvar_csv_github_generico(
+            PRE_GOL_VALIDACAO_PATH, df, "Atualiza validação Pré-gol"
+        )
+        if ok:
+            log("Pré-gol: resultado(s) atualizado(s) no GitHub")
+        return ok
+    return False
+
+
+def registrar_pre_gol(linha):
+    """Registra no máximo uma simulação pré-gol por partida."""
+    if not PRE_GOL_EXPERIMENTAL_ATIVO:
+        return False
+    elegivel, motivo = classificar_pre_gol(linha)
+    if not elegivel:
+        return False
+    df = ler_csv_github_generico(
+        PRE_GOL_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL
+    )
+    fixture_id = linha.get("fixture_id")
+    if not df.empty and df["fixture_id"].astype(str).eq(str(fixture_id)).any():
+        return False
+    agora = datetime.now()
+    registro = {coluna: "" for coluna in COLUNAS_VALIDACAO_PRE_GOL}
+    registro.update({
+        "id_sinal": f"PREGOL-{fixture_id}-{agora.strftime('%Y%m%d%H%M%S')}",
+        "data_hora_alerta": agora.strftime("%Y-%m-%d %H:%M:%S"),
+        "fixture_id": fixture_id,
+        "jogo": linha.get("jogo", ""),
+        "liga": linha.get("liga", ""),
+        "minuto_alerta": int(numero_af(linha.get("minuto", 0))),
+        "placar_alerta": linha.get("placar", ""),
+        "time_destaque": linha.get("time_destaque", ""),
+        "indice_alerta": linha.get("indice_destaque", ""),
+        "momento_10_min": max(
+            numero_af(linha.get("momento_casa", 0)),
+            numero_af(linha.get("momento_fora", 0)),
+        ),
+        "dna_pressao": linha.get("dna_pressao", ""),
+        "dna_score": linha.get("dna_score", ""),
+        "dna_motivos": linha.get("dna_motivos", ""),
+        "novos_chutes_gol": linha.get("novos_chutes_gol", ""),
+        "novos_escanteios": linha.get("novos_escanteios", ""),
+        "novas_finalizacoes": linha.get("novas_finalizacoes", ""),
+        "qualidade_coleta": linha.get("qualidade_coleta", ""),
+        "versao_filtro": VERSAO_FILTRO_PRE_GOL,
+        "previsao": "GOL_EM_ATE_10_MIN",
+        "janela_minutos": 10,
+        "gol_na_janela": "PENDENTE",
+        "resultado": "PENDENTE",
+        "status": "ACOMPANHANDO",
+        "motivo": motivo,
+    })
+    df = pd.concat([df, pd.DataFrame([registro])], ignore_index=True)
+    ok = salvar_csv_github_generico(
+        PRE_GOL_VALIDACAO_PATH, df, "Registra simulação Pré-gol"
+    )
+    if not ok:
+        log(f"Pré-gol: falha ao salvar fixture {fixture_id}")
+        return False
+    log(
+        f"Pré-gol: simulação registrada • {linha.get('jogo', '')} • "
+        f"min {int(numero_af(linha.get('minuto', 0)))} • 0 x 0"
+    )
+    if PRE_GOL_TELEGRAM_ATIVO:
+        enviar_alerta_telegram(
+            "🧪 PRÉ-GOL EXPERIMENTAL — SIMULAÇÃO\n\n"
+            f"⚽ Jogo: {linha.get('jogo', '')}\n"
+            f"⏱ Minuto observado: {int(numero_af(linha.get('minuto', 0)))}'\n"
+            "📍 Placar: 0 x 0\n"
+            f"🔥 Destaque: {linha.get('time_destaque', '')}\n"
+            f"📊 Índice: {numero_af(linha.get('indice_destaque', 0)):.1f}%\n"
+            f"🧬 DNA: {linha.get('dna_pressao', '')} "
+            f"({numero_af(linha.get('dna_score', 0)):.0f}/100)\n\n"
+            "🎯 Hipótese observada: primeiro gol nos próximos 10 minutos.\n"
+            "🚫 Coleta experimental; nenhuma aposta é automática."
+        )
+    return True
 
 
 def atualizar_validacao_af(linha):
@@ -2729,6 +2900,8 @@ def processar_jogo_af(jogo, df, restante, prioridade=0.0, motivo_prioridade=""):
         if anterior else False
     )
     atualizar_validacao_af(linha)
+    atualizar_validacao_pre_gol(linha)
+    registrar_pre_gol(linha)
     mascara = (
         df["fixture_id"].astype(str).eq(str(fixture_id))
         & pd.to_numeric(df["minuto"], errors="coerce").eq(int(minuto))
@@ -4277,6 +4450,10 @@ def main():
         f"V4.2 silencioso ativo: {VERSAO_FILTRO_V42}; "
         f"V4.3 silencioso ativo: {VERSAO_FILTRO_V43}; "
         f"V4.4 silencioso ativo: {VERSAO_FILTRO_V44}; "
+        f"Pré-gol experimental "
+        f"{'ATIVO' if PRE_GOL_EXPERIMENTAL_ATIVO else 'PAUSADO'}; "
+        f"Telegram Pré-gol "
+        f"{'ATIVO' if PRE_GOL_TELEGRAM_ATIVO else 'PAUSADO'}; "
         f"piloto real V4.1 "
         f"{'ATIVO' if V41_PILOTO_TELEGRAM_ATIVO else 'PAUSADO'}"
     )
