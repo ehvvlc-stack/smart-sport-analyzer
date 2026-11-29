@@ -3,7 +3,7 @@ fixture_id,data_hora,status,casa_id,casa,fora_id,fora,competicao,rodada
 555104,2026-11-29T19:00:00Z,FINISHED,4241,Coritiba FBC,1783,CR Flamengo,Campeonato Brasileiro Série A,37
 555109,2026-11-29T19:00:00Z,FINISHED,1782,EC Vitória,6685,Santos FC,Campeonato Brasileiro Série A,37
 555103,2026-11-29T21:30:00Z,IN_PLAY,1779,SC Corinthians Paulista,1767,Grêmio FBPA,Campeonato Brasileiro Série A,37
-555106,2026-11-29T21:30:00Z,IN_PLAY,6684,SC Internacional,4286,RB Bragantino,Campeonato Brasileiro Série A,37
+555106,2026-11-29T21:30:00Z,FINISHED,6684,SC Internacional,4286,RB Bragantino,Campeonato Brasileiro Série A,37
 555107,2026-11-29T21:30:00Z,FINISHED,4364,Mirassol FC,1768,CA Paranaense,Campeonato Brasileiro Série A,37
 555100,2026-11-29T22:30:00Z,IN_PLAY,1766,CA Mineiro,1780,CR Vasco da Gama,Campeonato Brasileiro Série A,37
 555110,2026-12-03T00:30:00Z,TIMED,1768,CA Paranaense,1776,São Paulo FC,Campeonato Brasileiro Série A,38
