@@ -1410,4 +1410,5 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19713835-15,2026-11-29 14:37:35,19713835,Lyngby Boldklub x Viborg FF,77,15,1 x 4,PÓS_GOL,Lyngby Boldklub,52.0,4.0,50.0,69.0,0.0,AO_VIVO,,,,ALTA,100.0,,18
 19713837-15,2026-11-29 14:47:35,19713837,Randers FC x Horsens,79,15,0 x 0,BAIXA,Horsens,52.4,4.8,50.0,54.0,2.0,AO_VIVO,,,,ALTA,100.0,,9
 19713835-16,2026-11-29 14:42:35,19713835,Lyngby Boldklub x Viborg FF,83,16,1 x 4,BAIXA,Lyngby Boldklub,54.0,8.0,50.0,69.0,2.0,AO_VIVO,,,,ALTA,100.0,,19
-19713835-17,2026-11-29 14:47:35,19713835,Lyngby Boldklub x Viborg FF,87,17,2 x 4,PÓS_GOL,Lyngby Boldklub,56.6,13.2,50.0,70.0,4.0,AO_VIVO,,,,ALTA,100.0,,21
+19713835-17,2026-11-29 14:52:35,19713835,Lyngby Boldklub x Viborg FF,86,17,2 x 4,PÓS_GOL,Lyngby Boldklub,57.0,14.0,50.0,70.0,5.0,AO_VIVO,,,,ALTA,100.0,,21
+19713837-17,2026-11-29 14:52:35,19713837,Randers FC x Horsens,88,17,1 x 0,PÓS_GOL,Horsens,52.0,4.0,50.0,54.0,2.0,AO_VIVO,,,,ALTA,100.0,,12
