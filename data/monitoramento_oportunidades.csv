@@ -1596,3 +1596,5 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19713825-14,2026-12-05 17:34:01,19713825,AGF x Randers FC,71,14,1 x 2,BAIXA,AGF,57.3,14.6,50.0,67.0,3.0,AO_VIVO,,,,ALTA,100.0,,10
 19713825-15,2026-12-05 17:39:01,19713825,AGF x Randers FC,79,15,1 x 2,BAIXA,AGF,58.3,16.6,50.0,67.0,5.0,AO_VIVO,,,,ALTA,100.0,,11
 19722722-1,2026-12-05 17:39:01,19722722,St. Mirren x Hearts,9,1,0 x 0,BAIXA,Hearts,58.6,17.2,50.0,60.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
+19713825-16,2026-12-05 17:44:01,19713825,AGF x Randers FC,81,16,1 x 2,BAIXA,AGF,58.1,16.2,50.0,68.0,5.0,AO_VIVO,,,,ALTA,100.0,,13
+19722722-2,2026-12-05 17:44:01,19722722,St. Mirren x Hearts,14,2,0 x 0,BAIXA,Hearts,54.6,9.2,50.0,65.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
