@@ -1542,3 +1542,7 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722727-1,2026-12-05 15:09:01,19722727,Aberdeen x Dundee United,9,1,0 x 0,BAIXA,Dundee United,54.8,9.6,50.0,50.0,3.0,AO_VIVO,,,,ALTA,100.0,,0
 19722725-1,2026-12-05 15:09:01,19722725,Dundee x Falkirk,9,1,0 x 0,BAIXA,Falkirk,67.9,35.8,50.0,52.0,3.0,AO_VIVO,,,,ALTA,100.0,,0
 19722726-1,2026-12-05 15:09:01,19722726,Celtic x St. Johnstone,9,1,0 x 0,BAIXA,Celtic,69.6,39.2,50.0,88.0,1.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.dribbles, away.dribbles",0
+19722725-2,2026-12-05 15:14:01,19722725,Dundee x Falkirk,14,2,0 x 0,BAIXA,Falkirk,62.5,25.0,50.0,52.0,4.0,AO_VIVO,,,,ALTA,100.0,,0
+19722726-2,2026-12-05 15:14:01,19722726,Celtic x St. Johnstone,14,2,0 x 0,BAIXA,Celtic,70.0,40.0,50.0,90.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
+19722727-2,2026-12-05 15:14:01,19722727,Aberdeen x Dundee United,14,2,0 x 0,BAIXA,Dundee United,55.9,11.8,50.0,55.0,3.0,AO_VIVO,,,,ALTA,100.0,,0
+19722723-2,2026-12-05 15:14:01,19722723,Motherwell x Kilmarnock,14,2,0 x 0,BAIXA,Motherwell,57.9,15.8,50.0,64.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
