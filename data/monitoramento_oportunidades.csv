@@ -1643,3 +1643,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19713829-13,2026-12-06 16:29:01,19713829,Brøndby IF x Odense BK,67,13,1 x 2,PÓS_GOL,Brøndby IF,61.7,23.4,50.0,64.0,6.0,AO_VIVO,,,,ALTA,100.0,,9
 19713829-14,2026-12-06 16:34:01,19713829,Brøndby IF x Odense BK,73,14,1 x 2,BAIXA,Brøndby IF,62.0,24.0,50.0,64.0,7.0,AO_VIVO,,,,ALTA,100.0,,11
 19713829-16,2026-12-06 16:44:01,19713829,Brøndby IF x Odense BK,81,16,1 x 2,BAIXA,Brøndby IF,59.7,19.4,50.0,64.0,5.0,AO_VIVO,,,,ALTA,100.0,,14
+19713829-18,2026-12-06 16:49:01,19713829,Brøndby IF x Odense BK,90,18,2 x 2,PÓS_GOL,Brøndby IF,60.4,20.8,50.0,64.0,6.0,AO_VIVO,,,,ALTA,100.0,,19
