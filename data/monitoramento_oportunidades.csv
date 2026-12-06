@@ -1629,3 +1629,5 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19713831-14,2026-12-06 14:44:01,19713831,FC Midtjylland x Silkeborg IF,70,14,3 x 1,BAIXA,FC Midtjylland,60.4,20.8,50.0,63.0,4.0,AO_VIVO,,,,ALTA,100.0,,14
 19713823-15,2026-12-06 14:39:01,19713823,Nordsjælland x Lyngby Boldklub,75,15,0 x 0,BAIXA,Nordsjælland,54.8,9.6,50.0,60.0,1.0,AO_VIVO,,,,ALTA,100.0,,9
 19713823-16,2026-12-06 14:44:01,19713823,Nordsjælland x Lyngby Boldklub,83,16,0 x 0,BAIXA,Nordsjælland,55.2,10.4,50.0,61.0,1.0,AO_VIVO,,,,ALTA,100.0,,10
+19713831-17,2026-12-06 14:49:01,19713831,FC Midtjylland x Silkeborg IF,88,17,3 x 1,BAIXA,FC Midtjylland,57.6,15.2,50.0,61.0,3.0,AO_VIVO,,,,ALTA,100.0,,18
+19713823-17,2026-12-06 14:49:01,19713823,Nordsjælland x Lyngby Boldklub,89,17,0 x 0,BAIXA,Nordsjælland,55.9,11.8,50.0,63.0,1.0,AO_VIVO,,,,ALTA,100.0,,12
