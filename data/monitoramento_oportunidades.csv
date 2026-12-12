@@ -1692,8 +1692,8 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722720-5,2026-12-12 15:29:02,19722720,Dundee United x St. Mirren,29,5,0 x 0,BAIXA,Dundee United,54.0,8.0,50.0,68.0,0.0,AO_VIVO,,,,ALTA,100.0,,0
 19722719-5,2026-12-12 15:29:02,19722719,Falkirk x Aberdeen,29,5,0 x 0,BAIXA,Aberdeen,55.5,11.0,50.0,53.0,2.0,AO_VIVO,,,,ALTA,100.0,,0
 19722720-6,2026-12-12 15:34:02,19722720,Dundee United x St. Mirren,34,6,0 x 0,BAIXA,St. Mirren,50.4,0.8,50.0,35.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
-19722719-6,2026-12-12 15:49:02,19722719,Falkirk x Aberdeen,34,6,0 x 0,BAIXA,Aberdeen,57.5,15.0,50.0,48.0,3.0,AO_VIVO,,,,ALTA,100.0,,2
-19722717-7,2026-12-12 15:49:02,19722717,Kilmarnock x Dundee,37,7,0 x 1,PÓS_GOL,Dundee,50.1,0.2,50.0,50.0,0.0,AO_VIVO,,,,ALTA,100.0,,3
+19722719-6,2026-12-12 15:54:02,19722719,Falkirk x Aberdeen,34,6,0 x 0,BAIXA,Aberdeen,58.1,16.2,50.0,51.0,4.0,AO_VIVO,,,,ALTA,100.0,,2
+19722717-7,2026-12-12 15:54:02,19722717,Kilmarnock x Dundee,37,7,0 x 1,PÓS_GOL,Dundee,50.1,0.2,50.0,50.0,0.0,AO_VIVO,,,,ALTA,100.0,,3
 19722720-7,2026-12-12 15:39:02,19722720,Dundee United x St. Mirren,37,7,0 x 0,BAIXA,Dundee United,56.4,12.8,50.0,67.0,-1.0,AO_VIVO,,,,ALTA,100.0,,1
 19722720-8,2026-12-12 15:44:02,19722720,Dundee United x St. Mirren,42,8,0 x 1,PÓS_GOL,Dundee United,57.9,15.8,50.0,67.0,-1.0,AO_VIVO,,,,ALTA,100.0,,2
-19722720-9,2026-12-12 15:49:02,19722720,Dundee United x St. Mirren,45,9,0 x 1,PÓS_GOL,Dundee United,54.3,8.6,50.0,68.0,-1.0,AO_VIVO,,,,ALTA,100.0,,3
+19722720-9,2026-12-12 15:54:02,19722720,Dundee United x St. Mirren,45,9,0 x 1,PÓS_GOL,Dundee United,54.3,8.6,50.0,68.0,-1.0,AO_VIVO,,,,ALTA,100.0,,3
