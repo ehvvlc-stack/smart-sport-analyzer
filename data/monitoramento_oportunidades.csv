@@ -1714,3 +1714,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722720-18,2026-12-12 17:04:02,19722720,Dundee United x St. Mirren,90,18,0 x 2,BAIXA,Dundee United,55.7,11.4,50.0,68.0,2.0,FINALIZADO,2026-12-12 17:09:02,0 x 2,ULTIMO_OBSERVADO,ALTA,100.0,,13
 19722719-18,2026-12-12 17:09:02,19722719,Falkirk x Aberdeen,90,18,0 x 0,BAIXA,Falkirk,50.6,1.2,50.0,50.0,-2.0,FINALIZADO,2026-12-12 17:14:02,0 x 0,ULTIMO_OBSERVADO,ALTA,100.0,,11
 19722718-0,2026-12-13 15:04:02,19722718,Hearts x Motherwell,4,0,0 x 0,BAIXA,Hearts,61.1,22.2,50.0,100.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
+19722718-1,2026-12-13 15:09:02,19722718,Hearts x Motherwell,9,1,0 x 0,BAIXA,Motherwell,54.0,8.0,50.0,68.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
