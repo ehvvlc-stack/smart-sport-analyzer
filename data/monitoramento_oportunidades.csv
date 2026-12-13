@@ -1716,4 +1716,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722718-0,2026-12-13 15:04:02,19722718,Hearts x Motherwell,4,0,0 x 0,BAIXA,Hearts,61.1,22.2,50.0,100.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
 19722718-1,2026-12-13 15:09:02,19722718,Hearts x Motherwell,9,1,0 x 0,BAIXA,Motherwell,54.0,8.0,50.0,68.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
 19722718-2,2026-12-13 15:14:02,19722718,Hearts x Motherwell,14,2,0 x 0,BAIXA,Hearts,54.8,9.6,50.0,43.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
-19722718-3,2026-12-13 15:29:02,19722718,Hearts x Motherwell,19,3,1 x 0,PÓS_GOL,Motherwell,52.6,5.2,50.0,62.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",2
+19722718-3,2026-12-13 15:34:02,19722718,Hearts x Motherwell,19,3,1 x 0,PÓS_GOL,Motherwell,69.7,39.4,50.0,60.0,1.0,AO_VIVO,,,,ALTA,100.0,,2
