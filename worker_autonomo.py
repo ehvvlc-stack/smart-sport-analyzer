@@ -78,7 +78,7 @@ V44_TELEGRAM_EXPERIMENTAL_ATIVO = os.getenv(
 V44_ODD_MIN_TELEGRAM = 1.31
 V44_ODD_MAX_TELEGRAM = 2.00
 PRE_GOL_EXPERIMENTAL_ATIVO = os.getenv(
-    "PRE_GOL_EXPERIMENTAL_ATIVO", "1"
+    "PRE_GOL_EXPERIMENTAL_ATIVO", "0"
 ).strip().lower() in {"1", "true", "sim", "yes", "on"}
 PRE_GOL_TELEGRAM_ATIVO = os.getenv(
     "PRE_GOL_TELEGRAM_ATIVO", "0"
@@ -87,6 +87,17 @@ PRE_GOL_VALIDACAO_PATH = os.getenv(
     "PRE_GOL_VALIDACAO_PATH", "data/validacao_pregol.csv"
 ).strip()
 VERSAO_FILTRO_PRE_GOL = "PRE-GOL-01-0X0-MIN15-60-IND70-DNA60"
+PRE_GOL_V2_ATIVO = os.getenv(
+    "PRE_GOL_V2_ATIVO", "1"
+).strip().lower() in {"1", "true", "sim", "yes", "on"}
+PRE_GOL_V2_TELEGRAM_ATIVO = os.getenv(
+    "PRE_GOL_V2_TELEGRAM_ATIVO", "0"
+).strip().lower() in {"1", "true", "sim", "yes", "on"}
+PRE_GOL_V2_ODD_MIN = float(os.getenv("PRE_GOL_V2_ODD_MIN", "1.60"))
+PRE_GOL_V2_VALIDACAO_PATH = os.getenv(
+    "PRE_GOL_V2_VALIDACAO_PATH", "data/validacao_pregol_v2.csv"
+).strip()
+VERSAO_FILTRO_PRE_GOL_V2 = "PRE-GOL-V2-PRIMEIRO-TIME-ODD160-PERSISTENTE-01"
 RELATORIO_DIARIO_ATIVO = os.getenv("RELATORIO_DIARIO_ATIVO", "1").strip() == "1"
 RELATORIO_DIARIO_HORA = int(os.getenv("RELATORIO_DIARIO_HORA", "20"))
 RELATORIO_DIARIO_MINUTO = int(os.getenv("RELATORIO_DIARIO_MINUTO", "0"))
@@ -121,6 +132,7 @@ ESTADO_SENTINELA = {
 # próximo gol. Sem essa rotação, um fixture que não devolve dados pode ficar
 # permanentemente entre os cinco primeiros e impedir a revisão dos demais.
 V4_FINALIZACAO_CURSOR = 0
+PRE_GOL_V2_FINALIZACAO_CURSOR = 0
 # Registra se cada leitura do GitHub foi realmente concluída. Um DataFrame vazio
 # pode significar "arquivo sem registros" ou "falha de autenticação/rede"; o
 # relatório diário precisa distinguir essas situações para não publicar zeros
@@ -937,6 +949,20 @@ COLUNAS_VALIDACAO_PRE_GOL = [
     "qualidade_coleta", "versao_filtro", "previsao", "janela_minutos",
     "minuto_avaliacao", "placar_avaliacao", "gol_na_janela",
     "minuto_gol_detectado", "resultado", "status", "motivo",
+]
+
+COLUNAS_VALIDACAO_PRE_GOL_V2 = [
+    "id_sinal", "data_hora_alerta", "fixture_id", "jogo", "liga",
+    "minuto_alerta", "placar_alerta", "time_indicado", "lado_indicado",
+    "indice_alerta", "diferenca_indice", "momento_10_min", "dna_pressao",
+    "dna_score", "dna_motivos", "novos_chutes_gol", "novos_escanteios",
+    "novas_finalizacoes", "qualidade_coleta", "curva_pressao",
+    "variacao_indice", "minuto_confirmacao_inicial", "leituras_confirmadas",
+    "odd_time_indicado", "odd_adversario", "odd_nenhum_gol",
+    "probabilidade_implicita", "status_captura_odds", "mercado_odds",
+    "data_hora_odds", "faixa_odd", "versao_filtro", "previsao",
+    "time_primeiro_gol", "minuto_primeiro_gol", "resultado",
+    "stake_simulada", "lucro_prejuizo", "roi_sinal", "status", "motivo",
 ]
 
 
@@ -1850,6 +1876,276 @@ def registrar_pre_gol(linha):
             "🚫 Coleta experimental; nenhuma aposta é automática."
         )
     return True
+
+
+def faixa_odd_pre_gol_v2(odd):
+    odd = numero_af(odd)
+    if odd < 1.60:
+        return "ABAIXO_1.60"
+    if odd < 1.80:
+        return "1.60-1.79"
+    if odd < 2.00:
+        return "1.80-1.99"
+    if odd < 2.50:
+        return "2.00-2.49"
+    return "2.50+"
+
+
+def criterios_pre_gol_v2(linha):
+    """Avalia pressão para o primeiro gol sem impor limite de minuto."""
+    bloqueios = []
+    if str(linha.get("placar", "")).strip() != "0 x 0":
+        bloqueios.append("placar diferente de 0 x 0")
+    if str(linha.get("qualidade_coleta", "")).strip().upper() != "ALTA":
+        bloqueios.append("qualidade de coleta abaixo de ALTA")
+    if str(linha.get("nivel_pressao", "")).strip().upper() != "ALTA":
+        bloqueios.append("pressão geral diferente de ALTA")
+    if str(linha.get("dna_pressao", "")).strip().upper() != "PERIGOSA":
+        bloqueios.append("DNA diferente de PERIGOSA")
+    if numero_af(linha.get("dna_score", 0)) < 60:
+        bloqueios.append("DNA score abaixo de 60")
+    if numero_af(linha.get("indice_destaque", 0)) < 70:
+        bloqueios.append("índice abaixo de 70")
+    if numero_af(linha.get("diferenca", 0)) < 8:
+        bloqueios.append("vantagem de pressão abaixo de 8 pontos")
+    if numero_af(linha.get("novas_finalizacoes", 0)) < 2:
+        bloqueios.append("menos de 2 novas finalizações")
+    if (
+        numero_af(linha.get("novos_chutes_gol", 0)) < 1
+        and numero_af(linha.get("novos_escanteios", 0)) < 1
+    ):
+        bloqueios.append("sem chute no gol ou escanteio recente")
+
+    partes = str(linha.get("jogo", "")).split(" x ", 1)
+    casa = partes[0].strip() if partes else ""
+    destaque = str(linha.get("time_destaque", "")).strip()
+    destaque_casa = destaque.casefold() == casa.casefold()
+    vermelhos_destaque = numero_af(
+        linha.get("vermelhos_casa" if destaque_casa else "vermelhos_fora", 0)
+    )
+    vermelhos_adversario = numero_af(
+        linha.get("vermelhos_fora" if destaque_casa else "vermelhos_casa", 0)
+    )
+    if vermelhos_destaque > vermelhos_adversario:
+        bloqueios.append("time indicado em desvantagem numérica")
+    return not bloqueios, "; ".join(bloqueios)
+
+
+def registrar_pre_gol_v2(linha, anterior):
+    """Registra primeiro time a marcar após duas leituras dominantes."""
+    if not PRE_GOL_V2_ATIVO or anterior is None:
+        return False
+    atual_ok, motivo_atual = criterios_pre_gol_v2(linha)
+    anterior_ok, motivo_anterior = criterios_pre_gol_v2(anterior)
+    mesmo_time = (
+        str(linha.get("time_destaque", "")).strip().casefold()
+        == str(anterior.get("time_destaque", "")).strip().casefold()
+    )
+    if not atual_ok or not anterior_ok or not mesmo_time:
+        return False
+
+    df = ler_csv_github_generico(
+        PRE_GOL_V2_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL_V2
+    )
+    fixture_id = linha.get("fixture_id")
+    if not df.empty and df["fixture_id"].astype(str).eq(str(fixture_id)).any():
+        return False
+
+    (
+        odd_destaque, odd_adversario, odd_sem_gol, status_odds,
+        mercado_odds, data_hora_odds,
+    ) = capturar_odds_proximo_gol(linha)
+    odd = numero_af(odd_destaque)
+    if status_odds != "CAPTURADA" or odd < PRE_GOL_V2_ODD_MIN:
+        log(
+            f"Pré-gol V2: {linha.get('jogo', '')} confirmado, mas sem odd "
+            f"válida de {PRE_GOL_V2_ODD_MIN:.2f}+ ({status_odds})"
+        )
+        return False
+
+    partes = str(linha.get("jogo", "")).split(" x ", 1)
+    casa = partes[0].strip() if partes else ""
+    lado = (
+        "CASA" if str(linha.get("time_destaque", "")).strip().casefold()
+        == casa.casefold() else "FORA"
+    )
+    agora = datetime.now()
+    registro = {coluna: "" for coluna in COLUNAS_VALIDACAO_PRE_GOL_V2}
+    registro.update({
+        "id_sinal": f"PREGOLV2-{fixture_id}-{agora.strftime('%Y%m%d%H%M%S')}",
+        "data_hora_alerta": agora.strftime("%Y-%m-%d %H:%M:%S"),
+        "fixture_id": fixture_id,
+        "jogo": linha.get("jogo", ""),
+        "liga": linha.get("liga", ""),
+        "minuto_alerta": int(numero_af(linha.get("minuto", 0))),
+        "placar_alerta": "0 x 0",
+        "time_indicado": linha.get("time_destaque", ""),
+        "lado_indicado": lado,
+        "indice_alerta": linha.get("indice_destaque", ""),
+        "diferenca_indice": linha.get("diferenca", ""),
+        "momento_10_min": max(
+            numero_af(linha.get("momento_casa", 0)),
+            numero_af(linha.get("momento_fora", 0)),
+        ),
+        "dna_pressao": linha.get("dna_pressao", ""),
+        "dna_score": linha.get("dna_score", ""),
+        "dna_motivos": linha.get("dna_motivos", ""),
+        "novos_chutes_gol": linha.get("novos_chutes_gol", ""),
+        "novos_escanteios": linha.get("novos_escanteios", ""),
+        "novas_finalizacoes": linha.get("novas_finalizacoes", ""),
+        "qualidade_coleta": linha.get("qualidade_coleta", ""),
+        "curva_pressao": linha.get("curva_pressao", ""),
+        "variacao_indice": linha.get("variacao_indice", ""),
+        "minuto_confirmacao_inicial": int(numero_af(anterior.get("minuto", 0))),
+        "leituras_confirmadas": 2,
+        "odd_time_indicado": odd,
+        "odd_adversario": odd_adversario,
+        "odd_nenhum_gol": odd_sem_gol,
+        "probabilidade_implicita": round(100 / odd, 2),
+        "status_captura_odds": status_odds,
+        "mercado_odds": mercado_odds,
+        "data_hora_odds": data_hora_odds,
+        "faixa_odd": faixa_odd_pre_gol_v2(odd),
+        "versao_filtro": VERSAO_FILTRO_PRE_GOL_V2,
+        "previsao": "TIME_INDICADO_MARCA_PRIMEIRO",
+        "resultado": "PENDENTE",
+        "stake_simulada": 1.0,
+        "status": "ACOMPANHANDO",
+        "motivo": (
+            "0 x 0; duas leituras consecutivas do mesmo dominante; "
+            f"odd {odd:.2f}; sem limite fixo de minuto"
+        ),
+    })
+    df = pd.concat([df, pd.DataFrame([registro])], ignore_index=True)
+    ok = salvar_csv_github_generico(
+        PRE_GOL_V2_VALIDACAO_PATH, df, "Registra validação Pré-gol V2"
+    )
+    if ok:
+        log(
+            f"Pré-gol V2 registrado: {linha.get('jogo', '')} • "
+            f"{linha.get('time_destaque', '')} • odd {odd:.2f}"
+        )
+    return ok
+
+
+def atualizar_validacao_pre_gol_v2(linha):
+    if not PRE_GOL_V2_ATIVO:
+        return False
+    df = ler_csv_github_generico(
+        PRE_GOL_V2_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL_V2
+    )
+    if df.empty:
+        return False
+    mascara = (
+        df["fixture_id"].astype(str).eq(str(linha.get("fixture_id")))
+        & df["status"].astype(str).str.upper().eq("ACOMPANHANDO")
+    )
+    if not mascara.any() or total_gols_af(linha.get("placar")) <= 0:
+        return False
+    mudou = False
+    for idx in df.index[mascara]:
+        time_gol, minuto_gol = buscar_primeiro_gol_apos_alerta_af(
+            linha.get("fixture_id"), df.at[idx, "minuto_alerta"], "0 x 0"
+        )
+        if not time_gol:
+            continue
+        acerto = (
+            str(time_gol).strip().casefold()
+            == str(df.at[idx, "time_indicado"]).strip().casefold()
+        )
+        odd = numero_af(df.at[idx, "odd_time_indicado"])
+        lucro = odd - 1 if acerto else -1.0
+        df.at[idx, "time_primeiro_gol"] = time_gol
+        df.at[idx, "minuto_primeiro_gol"] = minuto_gol
+        df.at[idx, "resultado"] = "ACERTO" if acerto else "ERRO"
+        df.at[idx, "lucro_prejuizo"] = round(lucro, 3)
+        df.at[idx, "roi_sinal"] = round(lucro * 100, 1)
+        df.at[idx, "status"] = "CONCLUÍDO_GOL"
+        mudou = True
+    if mudou:
+        return salvar_csv_github_generico(
+            PRE_GOL_V2_VALIDACAO_PATH, df, "Atualiza validação Pré-gol V2"
+        )
+    return False
+
+
+def finalizar_pre_gol_v2_partidas_encerradas(fixture_ids_ativos):
+    global PRE_GOL_V2_FINALIZACAO_CURSOR
+    if not PRE_GOL_V2_ATIVO:
+        return 0
+    df = ler_csv_github_generico(
+        PRE_GOL_V2_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL_V2
+    )
+    if df.empty:
+        return 0
+    pendentes = df[
+        df["status"].astype(str).str.upper().eq("ACOMPANHANDO")
+        & ~df["fixture_id"].astype(str).isin(
+            {str(item) for item in fixture_ids_ativos if item is not None}
+        )
+    ]
+    ids = pendentes["fixture_id"].astype(str).drop_duplicates().tolist()
+    if not ids:
+        return 0
+    inicio = PRE_GOL_V2_FINALIZACAO_CURSOR % len(ids)
+    limite = min(5, len(ids))
+    revisar = [ids[(inicio + i) % len(ids)] for i in range(limite)]
+    PRE_GOL_V2_FINALIZACAO_CURSOR = (inicio + limite) % len(ids)
+    mudou = False
+    concluidos = 0
+    for fixture_texto in revisar:
+        try:
+            fixture_id = int(float(fixture_texto))
+        except (TypeError, ValueError):
+            continue
+        dados, _ = apifootball_get("fixtures", {"id": fixture_id})
+        respostas = dados.get("response", []) if isinstance(dados, dict) else []
+        if not respostas:
+            continue
+        jogo = respostas[0]
+        status = str(
+            ((jogo.get("fixture", {}) or {}).get("status", {}) or {}).get(
+                "short", ""
+            )
+        ).upper()
+        indices = pendentes.index[
+            pendentes["fixture_id"].astype(str).eq(fixture_texto)
+        ]
+        if status in {"CANC", "ABD", "PST", "SUSP", "INT"}:
+            for idx in indices:
+                df.at[idx, "resultado"] = "NÃO_AVALIADO"
+                df.at[idx, "status"] = "ANULADO"
+                df.at[idx, "motivo"] = f"partida encerrada com status {status}"
+                mudou = True
+                concluidos += 1
+            continue
+        if status not in {"FT", "AET", "PEN"}:
+            continue
+        for idx in indices:
+            time_gol, minuto_gol = buscar_primeiro_gol_apos_alerta_af(
+                fixture_id, df.at[idx, "minuto_alerta"], "0 x 0"
+            )
+            odd = numero_af(df.at[idx, "odd_time_indicado"])
+            acerto = (
+                bool(time_gol)
+                and str(time_gol).strip().casefold()
+                == str(df.at[idx, "time_indicado"]).strip().casefold()
+            )
+            df.at[idx, "time_primeiro_gol"] = time_gol or "NENHUM_GOL"
+            df.at[idx, "minuto_primeiro_gol"] = minuto_gol
+            df.at[idx, "resultado"] = "ACERTO" if acerto else "ERRO"
+            df.at[idx, "lucro_prejuizo"] = round(odd - 1 if acerto else -1.0, 3)
+            df.at[idx, "roi_sinal"] = round((odd - 1 if acerto else -1.0) * 100, 1)
+            df.at[idx, "status"] = (
+                "CONCLUÍDO_GOL" if time_gol else "CONCLUÍDO_SEM_GOL"
+            )
+            mudou = True
+            concluidos += 1
+    if mudou:
+        salvar_csv_github_generico(
+            PRE_GOL_V2_VALIDACAO_PATH, df, "Finaliza validação Pré-gol V2"
+        )
+    return concluidos
 
 
 def atualizar_validacao_af(linha):
@@ -2902,6 +3198,8 @@ def processar_jogo_af(jogo, df, restante, prioridade=0.0, motivo_prioridade=""):
     atualizar_validacao_af(linha)
     atualizar_validacao_pre_gol(linha)
     registrar_pre_gol(linha)
+    atualizar_validacao_pre_gol_v2(linha)
+    registrar_pre_gol_v2(linha, anterior)
     mascara = (
         df["fixture_id"].astype(str).eq(str(fixture_id))
         & pd.to_numeric(df["minuto"], errors="coerce").eq(int(minuto))
@@ -2977,6 +3275,12 @@ def ciclo_apifootball():
                 f"V4 próximo gol: {v4_concluidos} registro(s) concluído(s) "
                 "mesmo sem outros jogos ao vivo"
             )
+        pre_gol_v2_concluidos = finalizar_pre_gol_v2_partidas_encerradas(set())
+        if pre_gol_v2_concluidos:
+            log(
+                f"Pré-gol V2: {pre_gol_v2_concluidos} registro(s) "
+                "concluído(s) mesmo sem jogos ao vivo"
+            )
         return max(APIFOOTBALL_INTERVALO_SEGUNDOS, intervalo_escudo)
     df = ler_csv_github_generico(APIFOOTBALL_PATH, COLUNAS_APIFOOTBALL)
     processados = 0
@@ -3017,6 +3321,14 @@ def ciclo_apifootball():
     if v4_concluidos:
         log(
             f"V4 próximo gol: {v4_concluidos} registro(s) concluído(s) "
+            "após o encerramento da partida"
+        )
+    pre_gol_v2_concluidos = finalizar_pre_gol_v2_partidas_encerradas(
+        fixture_ids_ativos
+    )
+    if pre_gol_v2_concluidos:
+        log(
+            f"Pré-gol V2: {pre_gol_v2_concluidos} registro(s) concluído(s) "
             "após o encerramento da partida"
         )
     if ha_rastreamento_pendente_af(df, fixture_ids_ativos):
@@ -4024,6 +4336,9 @@ def montar_relatorio_diario(agora_local):
     validacoes_af_geral = ler_csv_github_generico(
         APIFOOTBALL_VALIDACAO_PATH, COLUNAS_VALIDACAO_APIFOOTBALL
     )
+    validacoes_pre_gol_v2 = ler_csv_github_generico(
+        PRE_GOL_V2_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL_V2
+    )
 
     # Nunca converte falha de leitura em estatísticas zeradas. Esses dois
     # arquivos sustentam os indicadores da API-Football e da V4.1.
@@ -4295,6 +4610,45 @@ def montar_relatorio_diario(agora_local):
     )
     roi_v41_texto = f"{roi_v41:+.1f}%" if roi_v41 is not None else "aguardando"
 
+    versoes_pre_gol_v2 = validacoes_pre_gol_v2.get(
+        "versao_filtro",
+        pd.Series(index=validacoes_pre_gol_v2.index, dtype=object),
+    ).fillna("").astype(str).str.strip()
+    base_pre_gol_v2 = validacoes_pre_gol_v2[
+        versoes_pre_gol_v2.eq(VERSAO_FILTRO_PRE_GOL_V2)
+    ].copy()
+    resultados_pre_gol_v2 = base_pre_gol_v2.get(
+        "resultado", pd.Series(index=base_pre_gol_v2.index, dtype=object)
+    ).fillna("").astype(str).str.strip().str.upper()
+    concluidos_pre_gol_v2 = resultados_pre_gol_v2.isin(["ACERTO", "ERRO"])
+    acertos_pre_gol_v2 = int(resultados_pre_gol_v2.eq("ACERTO").sum())
+    erros_pre_gol_v2 = int(resultados_pre_gol_v2.eq("ERRO").sum())
+    n_pre_gol_v2 = int(concluidos_pre_gol_v2.sum())
+    pendentes_pre_gol_v2 = int(
+        base_pre_gol_v2.get(
+            "status", pd.Series(index=base_pre_gol_v2.index, dtype=object)
+        ).fillna("").astype(str).str.upper().eq("ACOMPANHANDO").sum()
+    )
+    lucro_pre_gol_v2 = pd.to_numeric(
+        base_pre_gol_v2.get(
+            "lucro_prejuizo",
+            pd.Series(index=base_pre_gol_v2.index, dtype=object),
+        ), errors="coerce"
+    ).dropna().sum()
+    taxa_pre_gol_v2 = (
+        f"{acertos_pre_gol_v2 / n_pre_gol_v2 * 100:.1f}%"
+        if n_pre_gol_v2 else "aguardando"
+    )
+    roi_pre_gol_v2 = (
+        f"{lucro_pre_gol_v2 / n_pre_gol_v2 * 100:+.1f}%"
+        if n_pre_gol_v2 else "aguardando"
+    )
+    maturidade_pre_gol_v2 = (
+        "COLETA INICIAL" if n_pre_gol_v2 < 50
+        else "PRELIMINAR" if n_pre_gol_v2 < 100
+        else "AMOSTRA EM VALIDAÇÃO"
+    )
+
     return (
         "📊 RESUMO DIÁRIO — SMART SPORT\n\n"
         f"📅 {agora_local.strftime('%d/%m/%Y')}\n"
@@ -4336,6 +4690,14 @@ def montar_relatorio_diario(agora_local):
         f"{lucro_sem_gol_v41:+.2f} un. | ROI {roi_sem_gol_v41_texto}\n"
         f"📏 Maturidade: {maturidade_v41}\n"
         f"🩺 Integridade: {saude_v41}\n\n"
+        "🎯 PRÉ-GOL V2 — PRIMEIRO TIME A MARCAR\n"
+        f"📥 Sinais acumulados: {len(base_pre_gol_v2)}\n"
+        f"⏳ Pendentes: {pendentes_pre_gol_v2}\n"
+        f"✅ Acertos: {acertos_pre_gol_v2} | ❌ Erros: {erros_pre_gol_v2}\n"
+        f"🎯 Taxa de acerto: {taxa_pre_gol_v2}\n"
+        f"💰 Lucro simulado: {lucro_pre_gol_v2:+.2f} un.\n"
+        f"📊 ROI Pré-gol V2: {roi_pre_gol_v2}\n"
+        f"📏 Maturidade: {maturidade_pre_gol_v2} ({n_pre_gol_v2}/100)\n\n"
         "🤖 Worker funcionando normalmente.\n"
         "🧪 Resultados experimentais; nenhuma aposta é automática."
     )
@@ -4454,6 +4816,10 @@ def main():
         f"{'ATIVO' if PRE_GOL_EXPERIMENTAL_ATIVO else 'PAUSADO'}; "
         f"Telegram Pré-gol "
         f"{'ATIVO' if PRE_GOL_TELEGRAM_ATIVO else 'PAUSADO'}; "
+        f"Pré-gol V2 próximo time a marcar "
+        f"{'ATIVO' if PRE_GOL_V2_ATIVO else 'PAUSADO'}; "
+        f"Telegram Pré-gol V2 "
+        f"{'ATIVO' if PRE_GOL_V2_TELEGRAM_ATIVO else 'PAUSADO'}; "
         f"piloto real V4.1 "
         f"{'ATIVO' if V41_PILOTO_TELEGRAM_ATIVO else 'PAUSADO'}"
     )
