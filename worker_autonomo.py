@@ -2916,6 +2916,11 @@ def priorizar_jogos_apifootball(jogos, df):
         fixture_id = fixture.get("id")
         minuto = int(numero_af((fixture.get("status", {}) or {}).get("elapsed"), -1))
         liga = str((jogo.get("league", {}) or {}).get("name", "")).strip()
+        gols = jogo.get("goals", {}) or {}
+        total_gols = (
+            int(numero_af(gols.get("home", 0)))
+            + int(numero_af(gols.get("away", 0)))
+        )
         pontos = 0.0
         motivos = []
 
@@ -2955,6 +2960,17 @@ def priorizar_jogos_apifootball(jogos, df):
         elif minuto > 85:
             pontos -= 10
             motivos.append("tempo restante reduzido")
+
+        # O Pré-gol V2 acompanha o primeiro time a marcar durante toda a
+        # partida. Jogos ainda em 0 x 0 precisam permanecer no radar mesmo na
+        # reta final, quando as odds tendem a subir e o seletor antigo reduzia
+        # sua prioridade apenas por causa do minuto.
+        if total_gols == 0:
+            pontos += 80
+            motivos.append("Pré-gol V2: placar 0 x 0")
+            if minuto >= 76:
+                pontos += 25
+                motivos.append("Pré-gol V2: oportunidade tardia")
 
         historico_liga = pd.DataFrame()
         if not df.empty and liga:
@@ -4648,6 +4664,33 @@ def montar_relatorio_diario(agora_local):
         else "PRELIMINAR" if n_pre_gol_v2 < 100
         else "AMOSTRA EM VALIDAÇÃO"
     )
+    linhas_faixas_pre_gol_v2 = []
+    faixas_pre_gol_v2 = base_pre_gol_v2.get(
+        "faixa_odd", pd.Series(index=base_pre_gol_v2.index, dtype=object)
+    ).fillna("").astype(str).str.strip()
+    lucros_linha_pre_gol_v2 = pd.to_numeric(
+        base_pre_gol_v2.get(
+            "lucro_prejuizo",
+            pd.Series(index=base_pre_gol_v2.index, dtype=object),
+        ), errors="coerce"
+    )
+    for faixa in ["1.60-1.79", "1.80-1.99", "2.00-2.49", "2.50+"]:
+        mascara_faixa = concluidos_pre_gol_v2 & faixas_pre_gol_v2.eq(faixa)
+        quantidade_faixa = int(mascara_faixa.sum())
+        if not quantidade_faixa:
+            linhas_faixas_pre_gol_v2.append(f"• {faixa}: aguardando")
+            continue
+        acertos_faixa = int(
+            (mascara_faixa & resultados_pre_gol_v2.eq("ACERTO")).sum()
+        )
+        lucro_faixa = float(lucros_linha_pre_gol_v2[mascara_faixa].sum())
+        roi_faixa = lucro_faixa / quantidade_faixa * 100
+        linhas_faixas_pre_gol_v2.append(
+            f"• {faixa}: {quantidade_faixa} sinal(is) | "
+            f"{acertos_faixa / quantidade_faixa * 100:.1f}% acerto | "
+            f"ROI {roi_faixa:+.1f}%"
+        )
+    resumo_faixas_pre_gol_v2 = "\n".join(linhas_faixas_pre_gol_v2)
 
     return (
         "📊 RESUMO DIÁRIO — SMART SPORT\n\n"
@@ -4697,6 +4740,7 @@ def montar_relatorio_diario(agora_local):
         f"🎯 Taxa de acerto: {taxa_pre_gol_v2}\n"
         f"💰 Lucro simulado: {lucro_pre_gol_v2:+.2f} un.\n"
         f"📊 ROI Pré-gol V2: {roi_pre_gol_v2}\n"
+        f"📌 Resultado por faixa de odd:\n{resumo_faixas_pre_gol_v2}\n"
         f"📏 Maturidade: {maturidade_pre_gol_v2} ({n_pre_gol_v2}/100)\n\n"
         "🤖 Worker funcionando normalmente.\n"
         "🧪 Resultados experimentais; nenhuma aposta é automática."
