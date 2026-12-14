@@ -10955,6 +10955,73 @@ with aba_validacao:
                     "100 é a primeira amostra de validação."
                 )
 
+                st.write("### 🔎 Funil de diagnóstico")
+                df_funil_pre_gol_v2 = baixar_csv_github_caminho(
+                    "data/funil_pregol_v2.csv"
+                )
+                if df_funil_pre_gol_v2 is None or df_funil_pre_gol_v2.empty:
+                    st.info(
+                        "O funil começará a ser preenchido nas próximas "
+                        "partidas analisadas pelo worker."
+                    )
+                else:
+                    for coluna in [
+                        "fixture_id", "jogo", "liga", "minuto_etapa",
+                        "faixa_minuto", "etapa", "motivo",
+                        "status_captura_odds", "odd_time_indicado",
+                    ]:
+                        if coluna not in df_funil_pre_gol_v2.columns:
+                            df_funil_pre_gol_v2[coluna] = ""
+                    etapas_funil = (
+                        df_funil_pre_gol_v2["etapa"].fillna("").astype(str)
+                        .str.strip().str.upper()
+                    )
+                    ordem_funil = {
+                        "ANALISADO_0X0": 1, "CANDIDATO": 2,
+                        "CONFIRMADO": 3, "ODD_NAO_CAPTURADA": 4,
+                        "ODD_ABAIXO_MINIMO": 5, "ACEITO": 6,
+                    }
+                    nivel_funil = etapas_funil.map(ordem_funil).fillna(0)
+                    total_analisados = int(len(df_funil_pre_gol_v2))
+                    total_candidatos = int(nivel_funil.ge(2).sum())
+                    total_confirmados = int(nivel_funil.ge(3).sum())
+                    total_odds_capturadas = int(
+                        etapas_funil.isin(["ODD_ABAIXO_MINIMO", "ACEITO"]).sum()
+                    )
+                    total_falhas_odds = int(
+                        etapas_funil.eq("ODD_NAO_CAPTURADA").sum()
+                    )
+                    total_abaixo = int(
+                        etapas_funil.eq("ODD_ABAIXO_MINIMO").sum()
+                    )
+                    total_aceitos = int(etapas_funil.eq("ACEITO").sum())
+                    fun1, fun2, fun3, fun4 = st.columns(4)
+                    fun1.metric("Jogos 0×0 analisados", total_analisados)
+                    fun2.metric("Candidatos", total_candidatos)
+                    fun3.metric("Confirmados 2×", total_confirmados)
+                    fun4.metric("Odds capturadas", total_odds_capturadas)
+                    fun5, fun6, fun7 = st.columns(3)
+                    fun5.metric("Falhas de captura", total_falhas_odds)
+                    fun6.metric("Odd abaixo de 1,60", total_abaixo)
+                    fun7.metric("Sinais aceitos", total_aceitos)
+
+                    motivos_funil = (
+                        df_funil_pre_gol_v2.loc[
+                            ~etapas_funil.eq("ACEITO"), "motivo"
+                        ].fillna("").astype(str).str.strip()
+                    )
+                    motivos_funil = motivos_funil[motivos_funil.ne("")]
+                    if not motivos_funil.empty:
+                        resumo_motivos = (
+                            motivos_funil.value_counts().rename_axis("Motivo")
+                            .reset_index(name="Jogos")
+                        )
+                        st.caption("Principais motivos de retenção ou rejeição")
+                        st.dataframe(
+                            resumo_motivos.head(12),
+                            width="stretch", hide_index=True,
+                        )
+
                 st.write("### 📊 Desempenho por faixa de odd")
                 resumo_faixas = []
                 for faixa in ["1.60-1.79", "1.80-1.99", "2.00-2.49", "2.50+"]:
@@ -10984,6 +11051,46 @@ with aba_validacao:
                     })
                 st.dataframe(
                     pd.DataFrame(resumo_faixas), width="stretch", hide_index=True
+                )
+
+                st.write("### ⏱️ Desempenho por minuto do sinal")
+                minutos_pre_gol_v2 = pd.to_numeric(
+                    base_pre_gol_v2["minuto_alerta"], errors="coerce"
+                )
+                faixas_minuto = pd.cut(
+                    minutos_pre_gol_v2,
+                    bins=[-1, 29, 59, 74, float("inf")],
+                    labels=["0-29", "30-59", "60-74", "75+"],
+                )
+                resumo_minutos = []
+                for faixa_minuto in ["0-29", "30-59", "60-74", "75+"]:
+                    mascara_minuto = (
+                        concluidos_pre_gol_v2
+                        & faixas_minuto.astype(str).eq(faixa_minuto)
+                    )
+                    quantidade = int(mascara_minuto.sum())
+                    acertos_minuto = int(
+                        (mascara_minuto & resultado_pre_gol_v2.eq("ACERTO")).sum()
+                    )
+                    lucro_minuto = pd.to_numeric(
+                        base_pre_gol_v2.loc[mascara_minuto, "lucro_prejuizo"],
+                        errors="coerce",
+                    ).dropna().sum()
+                    resumo_minutos.append({
+                        "Minuto do sinal": faixa_minuto,
+                        "Sinais concluídos": quantidade,
+                        "Acertos": acertos_minuto,
+                        "Taxa de acerto (%)": round(
+                            acertos_minuto / quantidade * 100, 1
+                        ) if quantidade else None,
+                        "Lucro (un.)": round(float(lucro_minuto), 2),
+                        "ROI (%)": round(
+                            float(lucro_minuto) / quantidade * 100, 1
+                        ) if quantidade else None,
+                    })
+                st.dataframe(
+                    pd.DataFrame(resumo_minutos),
+                    width="stretch", hide_index=True,
                 )
 
                 datas_pre_gol_v2 = pd.to_datetime(

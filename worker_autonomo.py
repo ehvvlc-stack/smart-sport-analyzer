@@ -100,6 +100,9 @@ PRE_GOL_V2_FALHAS_ODDS_LIMITE = int(os.getenv(
 PRE_GOL_V2_VALIDACAO_PATH = os.getenv(
     "PRE_GOL_V2_VALIDACAO_PATH", "data/validacao_pregol_v2.csv"
 ).strip()
+PRE_GOL_V2_FUNIL_PATH = os.getenv(
+    "PRE_GOL_V2_FUNIL_PATH", "data/funil_pregol_v2.csv"
+).strip()
 VERSAO_FILTRO_PRE_GOL_V2 = "PRE-GOL-V2-PRIMEIRO-TIME-ODD160-PERSISTENTE-01"
 RELATORIO_DIARIO_ATIVO = os.getenv("RELATORIO_DIARIO_ATIVO", "1").strip() == "1"
 RELATORIO_DIARIO_HORA = int(os.getenv("RELATORIO_DIARIO_HORA", "20"))
@@ -139,6 +142,7 @@ ESTADO_SENTINELA = {
 # permanentemente entre os cinco primeiros e impedir a revisão dos demais.
 V4_FINALIZACAO_CURSOR = 0
 PRE_GOL_V2_FINALIZACAO_CURSOR = 0
+CACHE_FUNIL_PRE_GOL_V2 = None
 # Registra se cada leitura do GitHub foi realmente concluída. Um DataFrame vazio
 # pode significar "arquivo sem registros" ou "falha de autenticação/rede"; o
 # relatório diário precisa distinguir essas situações para não publicar zeros
@@ -969,6 +973,14 @@ COLUNAS_VALIDACAO_PRE_GOL_V2 = [
     "data_hora_odds", "faixa_odd", "versao_filtro", "previsao",
     "time_primeiro_gol", "minuto_primeiro_gol", "resultado",
     "stake_simulada", "lucro_prejuizo", "roi_sinal", "status", "motivo",
+]
+
+COLUNAS_FUNIL_PRE_GOL_V2 = [
+    "fixture_id", "jogo", "liga", "data_hora_primeira_analise",
+    "data_hora_ultima_etapa", "minuto_primeira_analise", "minuto_etapa",
+    "faixa_minuto", "etapa", "motivo", "time_destaque",
+    "leituras_confirmadas", "status_captura_odds", "odd_time_indicado",
+    "odd_minima", "versao_filtro",
 ]
 
 
@@ -1897,6 +1909,89 @@ def faixa_odd_pre_gol_v2(odd):
     return "2.50+"
 
 
+def faixa_minuto_pre_gol_v2(minuto):
+    minuto = int(numero_af(minuto))
+    if minuto <= 29:
+        return "0-29"
+    if minuto <= 59:
+        return "30-59"
+    if minuto <= 74:
+        return "60-74"
+    return "75+"
+
+
+def registrar_etapa_funil_pre_gol_v2(
+    linha, etapa, motivo="", status_odds="", odd="", leituras=0,
+):
+    """Mantém uma linha por jogo com a etapa mais avançada do funil."""
+    global CACHE_FUNIL_PRE_GOL_V2
+    if not PRE_GOL_V2_ATIVO:
+        return False
+
+    fixture_id = linha.get("fixture_id")
+    if fixture_id in (None, ""):
+        return False
+    if CACHE_FUNIL_PRE_GOL_V2 is None:
+        CACHE_FUNIL_PRE_GOL_V2 = ler_csv_github_generico(
+            PRE_GOL_V2_FUNIL_PATH, COLUNAS_FUNIL_PRE_GOL_V2
+        )
+
+    df = CACHE_FUNIL_PRE_GOL_V2.copy()
+    for coluna in COLUNAS_FUNIL_PRE_GOL_V2:
+        if coluna not in df.columns:
+            df[coluna] = ""
+
+    ordem = {
+        "ANALISADO_0X0": 1,
+        "CANDIDATO": 2,
+        "CONFIRMADO": 3,
+        "ODD_NAO_CAPTURADA": 4,
+        "ODD_ABAIXO_MINIMO": 5,
+        "ACEITO": 6,
+    }
+    mascara = df["fixture_id"].astype(str).eq(str(fixture_id))
+    if mascara.any():
+        indice = df.index[mascara][0]
+        etapa_atual = str(df.at[indice, "etapa"]).strip().upper()
+        if ordem.get(etapa, 0) <= ordem.get(etapa_atual, 0):
+            return False
+    else:
+        agora = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+        novo = {coluna: "" for coluna in COLUNAS_FUNIL_PRE_GOL_V2}
+        novo.update({
+            "fixture_id": fixture_id,
+            "jogo": linha.get("jogo", ""),
+            "liga": linha.get("liga", ""),
+            "data_hora_primeira_analise": agora,
+            "minuto_primeira_analise": int(numero_af(linha.get("minuto", 0))),
+            "odd_minima": PRE_GOL_V2_ODD_MIN,
+            "versao_filtro": VERSAO_FILTRO_PRE_GOL_V2,
+        })
+        df = pd.concat([df, pd.DataFrame([novo])], ignore_index=True)
+        indice = df.index[-1]
+
+    minuto = int(numero_af(linha.get("minuto", 0)))
+    df.at[indice, "data_hora_ultima_etapa"] = datetime.now().strftime(
+        "%Y-%m-%d %H:%M:%S"
+    )
+    df.at[indice, "minuto_etapa"] = minuto
+    df.at[indice, "faixa_minuto"] = faixa_minuto_pre_gol_v2(minuto)
+    df.at[indice, "etapa"] = etapa
+    df.at[indice, "motivo"] = motivo
+    df.at[indice, "time_destaque"] = linha.get("time_destaque", "")
+    df.at[indice, "leituras_confirmadas"] = leituras
+    df.at[indice, "status_captura_odds"] = status_odds
+    df.at[indice, "odd_time_indicado"] = odd
+
+    ok = salvar_csv_github_generico(
+        PRE_GOL_V2_FUNIL_PATH, df[COLUNAS_FUNIL_PRE_GOL_V2],
+        f"Atualiza funil Pré-gol V2: {etapa}",
+    )
+    if ok:
+        CACHE_FUNIL_PRE_GOL_V2 = df
+    return ok
+
+
 def criterios_pre_gol_v2(linha):
     """Avalia pressão para o primeiro gol sem impor limite de minuto."""
     bloqueios = []
@@ -1939,16 +2034,49 @@ def criterios_pre_gol_v2(linha):
 
 def registrar_pre_gol_v2(linha, anterior):
     """Registra primeiro time a marcar após duas leituras dominantes."""
-    if not PRE_GOL_V2_ATIVO or anterior is None:
+    if not PRE_GOL_V2_ATIVO:
         return False
     atual_ok, motivo_atual = criterios_pre_gol_v2(linha)
+    if anterior is None:
+        if str(linha.get("placar", "")).strip() == "0 x 0":
+            registrar_etapa_funil_pre_gol_v2(
+                linha,
+                "CANDIDATO" if atual_ok else "ANALISADO_0X0",
+                (
+                    "critérios de uma leitura atendidos; aguardando confirmação"
+                    if atual_ok else motivo_atual or "partida 0 x 0 analisada"
+                ),
+                leituras=1 if atual_ok else 0,
+            )
+        return False
     anterior_ok, motivo_anterior = criterios_pre_gol_v2(anterior)
     mesmo_time = (
         str(linha.get("time_destaque", "")).strip().casefold()
         == str(anterior.get("time_destaque", "")).strip().casefold()
     )
     if not atual_ok or not anterior_ok or not mesmo_time:
+        if str(linha.get("placar", "")).strip() == "0 x 0":
+            motivo_confirmacao = (
+                "time dominante mudou entre as duas leituras"
+                if atual_ok and anterior_ok and not mesmo_time
+                else f"leitura anterior não confirmou: {motivo_anterior}"
+                if atual_ok and not anterior_ok
+                else motivo_atual or motivo_anterior
+            )
+            registrar_etapa_funil_pre_gol_v2(
+                linha,
+                "CANDIDATO" if atual_ok else "ANALISADO_0X0",
+                motivo_confirmacao,
+                leituras=1 if atual_ok else 0,
+            )
         return False
+
+    registrar_etapa_funil_pre_gol_v2(
+        linha,
+        "CONFIRMADO",
+        "duas leituras consecutivas do mesmo time dominante",
+        leituras=2,
+    )
 
     df = ler_csv_github_generico(
         PRE_GOL_V2_VALIDACAO_PATH, COLUNAS_VALIDACAO_PRE_GOL_V2
@@ -1963,6 +2091,13 @@ def registrar_pre_gol_v2(linha, anterior):
     ) = capturar_odds_proximo_gol(linha)
     odd = numero_af(odd_destaque)
     if status_odds != "CAPTURADA" or odd <= 1:
+        registrar_etapa_funil_pre_gol_v2(
+            linha,
+            "ODD_NAO_CAPTURADA",
+            f"candidato confirmado sem odd ao vivo: {status_odds}",
+            status_odds=status_odds,
+            leituras=2,
+        )
         ESTADO_SENTINELA["pre_gol_v2_falhas_odds"] += 1
         falhas_odds = ESTADO_SENTINELA["pre_gol_v2_falhas_odds"]
         log(
@@ -1994,6 +2129,14 @@ def registrar_pre_gol_v2(linha, anterior):
     ESTADO_SENTINELA["pre_gol_v2_falhas_odds"] = 0
     ESTADO_SENTINELA["pre_gol_v2_odds_alertado"] = False
     if odd < PRE_GOL_V2_ODD_MIN:
+        registrar_etapa_funil_pre_gol_v2(
+            linha,
+            "ODD_ABAIXO_MINIMO",
+            f"odd {odd:.2f} abaixo do mínimo {PRE_GOL_V2_ODD_MIN:.2f}",
+            status_odds=status_odds,
+            odd=odd,
+            leituras=2,
+        )
         log(
             f"Pré-gol V2: {linha.get('jogo', '')} confirmado, mas odd "
             f"{odd:.2f} abaixo do mínimo {PRE_GOL_V2_ODD_MIN:.2f}"
@@ -2058,6 +2201,14 @@ def registrar_pre_gol_v2(linha, anterior):
         PRE_GOL_V2_VALIDACAO_PATH, df, "Registra validação Pré-gol V2"
     )
     if ok:
+        registrar_etapa_funil_pre_gol_v2(
+            linha,
+            "ACEITO",
+            f"sinal aceito com odd {odd:.2f}",
+            status_odds=status_odds,
+            odd=odd,
+            leituras=2,
+        )
         log(
             f"Pré-gol V2 registrado: {linha.get('jogo', '')} • "
             f"{linha.get('time_destaque', '')} • odd {odd:.2f}"
