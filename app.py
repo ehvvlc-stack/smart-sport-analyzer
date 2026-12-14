@@ -10865,6 +10865,166 @@ with aba_validacao:
                         mime="text/csv",
                     )
 
+            st.divider()
+            st.write("## 🎯 Pré-Gol V2 — primeiro time a marcar")
+            st.caption(
+                "Validação silenciosa em partidas 0 × 0. Exige duas leituras "
+                "consecutivas do mesmo time dominante e odd mínima de 1,60. "
+                "Nenhuma aposta é executada automaticamente."
+            )
+            df_pre_gol_v2 = baixar_csv_github_caminho(
+                "data/validacao_pregol_v2.csv"
+            )
+            if df_pre_gol_v2 is None or df_pre_gol_v2.empty:
+                st.info(
+                    "Aguardando o primeiro sinal confirmado do Pré-Gol V2. "
+                    "O arquivo será criado automaticamente pelo worker."
+                )
+            else:
+                colunas_pre_gol_v2 = [
+                    "data_hora_alerta", "fixture_id", "jogo", "liga",
+                    "minuto_alerta", "time_indicado", "indice_alerta",
+                    "diferenca_indice", "dna_score", "novos_chutes_gol",
+                    "novos_escanteios", "novas_finalizacoes",
+                    "odd_time_indicado", "odd_adversario", "odd_nenhum_gol",
+                    "probabilidade_implicita", "faixa_odd", "versao_filtro",
+                    "time_primeiro_gol", "minuto_primeiro_gol", "resultado",
+                    "lucro_prejuizo", "roi_sinal", "status", "motivo",
+                ]
+                for coluna in colunas_pre_gol_v2:
+                    if coluna not in df_pre_gol_v2.columns:
+                        df_pre_gol_v2[coluna] = ""
+
+                versao_pre_gol_v2 = (
+                    df_pre_gol_v2["versao_filtro"].fillna("").astype(str)
+                    .str.strip()
+                )
+                base_pre_gol_v2 = df_pre_gol_v2[
+                    versao_pre_gol_v2.str.startswith("PRE-GOL-V2-")
+                ].copy()
+                resultado_pre_gol_v2 = (
+                    base_pre_gol_v2["resultado"].fillna("").astype(str)
+                    .str.strip().str.upper()
+                )
+                status_pre_gol_v2 = (
+                    base_pre_gol_v2["status"].fillna("").astype(str)
+                    .str.strip().str.upper()
+                )
+                concluidos_pre_gol_v2 = resultado_pre_gol_v2.isin(
+                    ["ACERTO", "ERRO"]
+                )
+                acertos_pre_gol_v2 = int(resultado_pre_gol_v2.eq("ACERTO").sum())
+                erros_pre_gol_v2 = int(resultado_pre_gol_v2.eq("ERRO").sum())
+                total_concluido_pre_gol_v2 = int(concluidos_pre_gol_v2.sum())
+                pendentes_pre_gol_v2 = int(
+                    status_pre_gol_v2.eq("ACOMPANHANDO").sum()
+                )
+                lucro_pre_gol_v2 = pd.to_numeric(
+                    base_pre_gol_v2["lucro_prejuizo"], errors="coerce"
+                ).dropna()
+                lucro_total_pre_gol_v2 = (
+                    float(lucro_pre_gol_v2.sum())
+                    if not lucro_pre_gol_v2.empty else 0.0
+                )
+                taxa_pre_gol_v2 = (
+                    acertos_pre_gol_v2 / total_concluido_pre_gol_v2 * 100
+                    if total_concluido_pre_gol_v2 else None
+                )
+                roi_pre_gol_v2 = (
+                    lucro_total_pre_gol_v2 / total_concluido_pre_gol_v2 * 100
+                    if total_concluido_pre_gol_v2 else None
+                )
+
+                pg1, pg2, pg3, pg4, pg5, pg6 = st.columns(6)
+                pg1.metric("Sinais", len(base_pre_gol_v2))
+                pg2.metric("Concluídos", total_concluido_pre_gol_v2)
+                pg3.metric("Pendentes", pendentes_pre_gol_v2)
+                pg4.metric(
+                    "Taxa de acerto",
+                    f"{taxa_pre_gol_v2:.1f}%" if taxa_pre_gol_v2 is not None else "—",
+                )
+                pg5.metric("Lucro simulado", f"{lucro_total_pre_gol_v2:+.2f} un.")
+                pg6.metric(
+                    "ROI",
+                    f"{roi_pre_gol_v2:+.1f}%" if roi_pre_gol_v2 is not None else "—",
+                )
+                st.progress(min(total_concluido_pre_gol_v2 / 100, 1.0))
+                st.caption(
+                    f"Amostra concluída: {total_concluido_pre_gol_v2}/100. "
+                    "Com 50 resultados faremos uma leitura preliminar; "
+                    "100 é a primeira amostra de validação."
+                )
+
+                st.write("### 📊 Desempenho por faixa de odd")
+                resumo_faixas = []
+                for faixa in ["1.60-1.79", "1.80-1.99", "2.00-2.49", "2.50+"]:
+                    mascara_faixa = (
+                        concluidos_pre_gol_v2
+                        & base_pre_gol_v2["faixa_odd"].fillna("").astype(str).eq(faixa)
+                    )
+                    quantidade = int(mascara_faixa.sum())
+                    acertos_faixa = int(
+                        (mascara_faixa & resultado_pre_gol_v2.eq("ACERTO")).sum()
+                    )
+                    lucro_faixa = pd.to_numeric(
+                        base_pre_gol_v2.loc[mascara_faixa, "lucro_prejuizo"],
+                        errors="coerce",
+                    ).dropna().sum()
+                    resumo_faixas.append({
+                        "Faixa de odd": faixa,
+                        "Sinais concluídos": quantidade,
+                        "Acertos": acertos_faixa,
+                        "Taxa de acerto (%)": round(
+                            acertos_faixa / quantidade * 100, 1
+                        ) if quantidade else None,
+                        "Lucro (un.)": round(float(lucro_faixa), 2),
+                        "ROI (%)": round(
+                            float(lucro_faixa) / quantidade * 100, 1
+                        ) if quantidade else None,
+                    })
+                st.dataframe(
+                    pd.DataFrame(resumo_faixas), width="stretch", hide_index=True
+                )
+
+                datas_pre_gol_v2 = pd.to_datetime(
+                    base_pre_gol_v2["data_hora_alerta"], errors="coerce"
+                )
+                limite_pendente = pd.Timestamp.now() - pd.Timedelta(hours=4)
+                pendentes_antigos = int(
+                    (status_pre_gol_v2.eq("ACOMPANHANDO")
+                     & datas_pre_gol_v2.lt(limite_pendente)).sum()
+                )
+                odds_validas = pd.to_numeric(
+                    base_pre_gol_v2["odd_time_indicado"], errors="coerce"
+                ).ge(1.60)
+                if pendentes_antigos:
+                    st.error(
+                        f"Integridade: {pendentes_antigos} sinal(is) estão "
+                        "pendentes há mais de 4 horas."
+                    )
+                elif not odds_validas.all():
+                    st.warning(
+                        "Integridade: existem registros sem odd válida de 1,60+."
+                    )
+                else:
+                    st.success(
+                        "Integridade normal: sem pendências antigas e todas "
+                        "as entradas possuem odd válida."
+                    )
+
+                tabela_pre_gol_v2 = base_pre_gol_v2[
+                    colunas_pre_gol_v2
+                ].sort_values("data_hora_alerta", ascending=False)
+                st.dataframe(
+                    tabela_pre_gol_v2, width="stretch", hide_index=True
+                )
+                st.download_button(
+                    "⬇️ Baixar auditoria do Pré-Gol V2",
+                    data=tabela_pre_gol_v2.to_csv(index=False).encode("utf-8-sig"),
+                    file_name="auditoria_pregol_v2.csv",
+                    mime="text/csv",
+                )
+
             st.write("### 💰 Laboratório financeiro do V4")
             st.caption(
                 "Simulação educacional para medir valor estatístico. Não "

@@ -94,6 +94,9 @@ PRE_GOL_V2_TELEGRAM_ATIVO = os.getenv(
     "PRE_GOL_V2_TELEGRAM_ATIVO", "0"
 ).strip().lower() in {"1", "true", "sim", "yes", "on"}
 PRE_GOL_V2_ODD_MIN = float(os.getenv("PRE_GOL_V2_ODD_MIN", "1.60"))
+PRE_GOL_V2_FALHAS_ODDS_LIMITE = int(os.getenv(
+    "PRE_GOL_V2_FALHAS_ODDS_LIMITE", "5"
+))
 PRE_GOL_V2_VALIDACAO_PATH = os.getenv(
     "PRE_GOL_V2_VALIDACAO_PATH", "data/validacao_pregol_v2.csv"
 ).strip()
@@ -126,6 +129,9 @@ ESTADO_SENTINELA = {
     "cota_alertada_data": "",
     "escudo_cota_data": "",
     "escudo_cota_nivel": "NORMAL",
+    "pre_gol_v2_falhas_odds": 0,
+    "pre_gol_v2_odds_alertado": False,
+    "pre_gol_v2_pendencias_alertado": False,
 }
 
 # Posição da fila rotativa usada para concluir registros do mercado de
@@ -1956,10 +1962,41 @@ def registrar_pre_gol_v2(linha, anterior):
         mercado_odds, data_hora_odds,
     ) = capturar_odds_proximo_gol(linha)
     odd = numero_af(odd_destaque)
-    if status_odds != "CAPTURADA" or odd < PRE_GOL_V2_ODD_MIN:
+    if status_odds != "CAPTURADA" or odd <= 1:
+        ESTADO_SENTINELA["pre_gol_v2_falhas_odds"] += 1
+        falhas_odds = ESTADO_SENTINELA["pre_gol_v2_falhas_odds"]
         log(
             f"Pré-gol V2: {linha.get('jogo', '')} confirmado, mas sem odd "
-            f"válida de {PRE_GOL_V2_ODD_MIN:.2f}+ ({status_odds})"
+            f"capturada ({status_odds}); falha {falhas_odds}/"
+            f"{PRE_GOL_V2_FALHAS_ODDS_LIMITE}"
+        )
+        if (
+            SENTINELA_ATIVA
+            and falhas_odds >= PRE_GOL_V2_FALHAS_ODDS_LIMITE
+            and not ESTADO_SENTINELA["pre_gol_v2_odds_alertado"]
+        ):
+            if enviar_alerta_telegram(
+                "🚨 SENTINELA — PRÉ-GOL V2 SEM ODDS\n\n"
+                f"Foram {falhas_odds} candidatos confirmados consecutivos "
+                "sem captura de odd ao vivo.\n"
+                f"Último status: {status_odds}.\n\n"
+                "A coleta continua, mas o mercado de próximo time a marcar "
+                "precisa ser verificado."
+            ):
+                ESTADO_SENTINELA["pre_gol_v2_odds_alertado"] = True
+        return False
+
+    if ESTADO_SENTINELA["pre_gol_v2_odds_alertado"]:
+        enviar_alerta_telegram(
+            "✅ SENTINELA — ODDS PRÉ-GOL V2 RECUPERADAS\n\n"
+            f"Odd ao vivo capturada novamente: {odd:.2f}."
+        )
+    ESTADO_SENTINELA["pre_gol_v2_falhas_odds"] = 0
+    ESTADO_SENTINELA["pre_gol_v2_odds_alertado"] = False
+    if odd < PRE_GOL_V2_ODD_MIN:
+        log(
+            f"Pré-gol V2: {linha.get('jogo', '')} confirmado, mas odd "
+            f"{odd:.2f} abaixo do mínimo {PRE_GOL_V2_ODD_MIN:.2f}"
         )
         return False
 
@@ -2078,6 +2115,26 @@ def finalizar_pre_gol_v2_partidas_encerradas(fixture_ids_ativos):
     )
     if df.empty:
         return 0
+    datas_alerta = pd.to_datetime(df["data_hora_alerta"], errors="coerce")
+    pendencias_antigas = (
+        df["status"].astype(str).str.upper().eq("ACOMPANHANDO")
+        & datas_alerta.lt(pd.Timestamp.now() - pd.Timedelta(hours=4))
+    )
+    total_pendencias_antigas = int(pendencias_antigas.sum())
+    if (
+        SENTINELA_ATIVA
+        and total_pendencias_antigas
+        and not ESTADO_SENTINELA["pre_gol_v2_pendencias_alertado"]
+    ):
+        if enviar_alerta_telegram(
+            "🚨 SENTINELA — PRÉ-GOL V2 PENDENTE\n\n"
+            f"Existem {total_pendencias_antigas} sinal(is) aguardando "
+            "conclusão há mais de 4 horas.\n"
+            "O worker continuará tentando finalizar essas partidas."
+        ):
+            ESTADO_SENTINELA["pre_gol_v2_pendencias_alertado"] = True
+    elif not total_pendencias_antigas:
+        ESTADO_SENTINELA["pre_gol_v2_pendencias_alertado"] = False
     pendentes = df[
         df["status"].astype(str).str.upper().eq("ACOMPANHANDO")
         & ~df["fixture_id"].astype(str).isin(
