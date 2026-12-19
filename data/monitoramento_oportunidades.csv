@@ -1759,5 +1759,8 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722712-15,2026-12-19 16:42:46,19722712,Motherwell x Dundee,79,15,2 x 0,BAIXA,Motherwell,51.2,2.4,50.0,55.0,1.0,AO_VIVO,,,,ALTA,100.0,,17
 19722714-14,2026-12-19 16:37:46,19722714,Dundee United x Kilmarnock,74,14,1 x 0,BAIXA,Dundee United,61.0,22.0,50.0,67.0,6.0,AO_VIVO,,,,ALTA,100.0,,10
 19722714-15,2026-12-19 16:42:46,19722714,Dundee United x Kilmarnock,77,15,1 x 0,BAIXA,Dundee United,59.3,18.6,50.0,65.0,5.0,AO_VIVO,,,,ALTA,100.0,,11
-19722713-16,2026-12-19 16:42:46,19722713,Hibernian x St. Johnstone,81,16,2 x 1,PÓS_GOL,Hibernian,52.0,4.0,50.0,43.0,4.0,AO_VIVO,,,,ALTA,100.0,,15
+19722713-16,2026-12-19 16:47:46,19722713,Hibernian x St. Johnstone,81,16,2 x 1,PÓS_GOL,Hibernian,51.7,3.4,50.0,42.0,4.0,AO_VIVO,,,,ALTA,100.0,,15
 19722710-16,2026-12-19 16:42:46,19722710,St. Mirren x Falkirk,83,16,2 x 2,BAIXA,St. Mirren,56.4,12.8,50.0,42.0,2.0,AO_VIVO,,,,ALTA,100.0,,14
+19722714-16,2026-12-19 16:47:46,19722714,Dundee United x Kilmarnock,84,16,1 x 0,BAIXA,Dundee United,58.1,16.2,50.0,63.0,5.0,AO_VIVO,,,,ALTA,100.0,,13
+19722712-16,2026-12-19 16:47:46,19722712,Motherwell x Dundee,84,16,2 x 0,BAIXA,Motherwell,50.8,1.6,50.0,52.0,1.0,AO_VIVO,,,,ALTA,100.0,,18
+19722710-17,2026-12-19 16:47:46,19722710,St. Mirren x Falkirk,85,17,2 x 2,BAIXA,St. Mirren,56.5,13.0,50.0,42.0,2.0,AO_VIVO,,,,ALTA,100.0,,15
