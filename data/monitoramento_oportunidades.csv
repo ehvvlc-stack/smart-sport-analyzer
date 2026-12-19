@@ -1723,3 +1723,7 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722718-14,2026-12-13 16:34:02,19722718,Hearts x Motherwell,74,14,3 x 0,PÓS_GOL,Motherwell,59.9,19.8,50.0,58.0,4.0,FINALIZADO,2026-12-13 17:29:02,3 x 0,ULTIMO_OBSERVADO,ALTA,100.0,,14
 19722718-16,2026-12-13 17:04:02,19722718,Hearts x Motherwell,84,16,3 x 0,BAIXA,Motherwell,55.5,11.0,50.0,57.0,2.0,FINALIZADO,2026-12-13 17:29:02,3 x 0,ULTIMO_OBSERVADO,ALTA,100.0,,17
 19722710-0,2026-12-19 15:02:46,19722710,St. Mirren x Falkirk,2,0,0 x 0,BAIXA,Falkirk,53.4,6.8,50.0,65.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
+19722714-1,2026-12-19 15:07:46,19722714,Dundee United x Kilmarnock,7,1,0 x 0,BAIXA,Dundee United,70.0,40.0,50.0,90.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
+19722713-1,2026-12-19 15:07:46,19722713,Hibernian x St. Johnstone,7,1,0 x 0,BAIXA,Hibernian,57.6,15.2,50.0,34.0,1.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.dribbles, away.dribbles",0
+19722710-1,2026-12-19 15:07:46,19722710,St. Mirren x Falkirk,7,1,0 x 0,BAIXA,St. Mirren,53.7,7.4,50.0,38.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
+19722712-1,2026-12-19 15:07:46,19722712,Motherwell x Dundee,7,1,0 x 0,BAIXA,Motherwell,70.0,40.0,50.0,90.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
