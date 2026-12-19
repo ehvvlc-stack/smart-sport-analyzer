@@ -1731,6 +1731,8 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722713-2,2026-12-19 15:12:46,19722713,Hibernian x St. Johnstone,12,2,0 x 0,BAIXA,St. Johnstone,51.7,3.4,50.0,79.0,-1.0,AO_VIVO,,,,ALTA,100.0,,0
 19722710-2,2026-12-19 15:22:46,19722710,St. Mirren x Falkirk,13,2,1 x 0,PÓS_GOL,Falkirk,57.9,15.8,50.0,64.0,2.0,AO_VIVO,,,,ALTA,100.0,,1
 19722712-2,2026-12-19 15:12:46,19722712,Motherwell x Dundee,12,2,0 x 0,BAIXA,Motherwell,60.6,21.2,50.0,76.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
-19722714-3,2026-12-19 15:22:46,19722714,Dundee United x Kilmarnock,16,3,0 x 0,BAIXA,Dundee United,59.9,19.8,50.0,73.0,3.0,AO_VIVO,,,,ALTA,100.0,,1
+19722714-3,2026-12-19 15:27:46,19722714,Dundee United x Kilmarnock,16,3,0 x 0,BAIXA,Dundee United,59.7,19.4,50.0,72.0,3.0,AO_VIVO,,,,ALTA,100.0,,1
 19722713-3,2026-12-19 15:17:46,19722713,Hibernian x St. Johnstone,17,3,0 x 0,BAIXA,Hibernian,51.0,2.0,50.0,33.0,1.0,AO_VIVO,,,,ALTA,100.0,,0
-19722713-4,2026-12-19 15:22:46,19722713,Hibernian x St. Johnstone,22,4,0 x 0,BAIXA,Hibernian,53.6,7.2,50.0,45.0,2.0,AO_VIVO,,,,ALTA,100.0,,0
+19722713-4,2026-12-19 15:27:46,19722713,Hibernian x St. Johnstone,21,4,0 x 0,BAIXA,Hibernian,54.2,8.4,50.0,47.0,2.0,AO_VIVO,,,,ALTA,100.0,,1
+19722712-5,2026-12-19 15:27:46,19722712,Motherwell x Dundee,25,5,0 x 0,BAIXA,Dundee,50.5,1.0,50.0,38.0,0.0,AO_VIVO,,,,ALTA,100.0,,2
+19722710-5,2026-12-19 15:27:46,19722710,St. Mirren x Falkirk,26,5,2 x 0,PÓS_GOL,Falkirk,58.1,16.2,50.0,65.0,2.0,AO_VIVO,,,,ALTA,100.0,,2
