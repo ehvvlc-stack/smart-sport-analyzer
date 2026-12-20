@@ -1779,4 +1779,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722715-16,2026-12-20 14:02:46,19722715,Aberdeen x Celtic,84,16,0 x 3,PÓS_GOL,Celtic,55.1,10.2,50.0,60.0,5.0,FINALIZADO,2026-12-20 14:27:46,0 x 3,ULTIMO_OBSERVADO,ALTA,100.0,,13
 19722711-1,2026-12-20 14:37:46,19722711,Rangers x Hearts,7,1,0 x 0,BAIXA,Hearts,56.7,13.4,50.0,30.0,1.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.dribbles, away.dribbles",0
 19722711-2,2026-12-20 14:47:46,19722711,Rangers x Hearts,14,2,1 x 0,PÓS_GOL,Rangers,58.6,17.2,50.0,60.0,0.0,AO_VIVO,,,,ALTA,100.0,,1
-19722711-3,2026-12-20 14:57:46,19722711,Rangers x Hearts,19,3,2 x 0,PÓS_GOL,Rangers,55.7,11.4,50.0,47.0,0.0,AO_VIVO,,,,ALTA,100.0,,2
+19722711-3,2026-12-20 15:02:46,19722711,Rangers x Hearts,19,3,2 x 0,PÓS_GOL,Rangers,50.2,0.4,50.0,39.0,-1.0,AO_VIVO,,,,ALTA,100.0,,2
