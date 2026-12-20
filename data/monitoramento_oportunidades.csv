@@ -1767,3 +1767,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722713-18,2026-12-19 17:07:46,19722713,Hibernian x St. Johnstone,90,18,2 x 2,PÓS_GOL,Hibernian,52.3,4.6,50.0,41.0,4.0,FINALIZADO,2026-12-19 17:12:46,2 x 2,ULTIMO_OBSERVADO,ALTA,100.0,,17
 19722710-18,2026-12-19 17:07:46,19722710,St. Mirren x Falkirk,90,18,2 x 2,BAIXA,St. Mirren,56.9,13.8,50.0,43.0,2.0,FINALIZADO,2026-12-19 17:12:46,2 x 2,ULTIMO_OBSERVADO,ALTA,100.0,,17
 19722715-0,2026-12-20 12:02:46,19722715,Aberdeen x Celtic,2,0,0 x 0,BAIXA,Celtic,54.2,8.4,50.0,69.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
+19722715-1,2026-12-20 12:07:46,19722715,Aberdeen x Celtic,7,1,0 x 0,BAIXA,Celtic,51.1,2.2,50.0,55.0,0.0,AO_VIVO,,,,MÃ‰DIA,66.7,"home.corners, away.corners",0
