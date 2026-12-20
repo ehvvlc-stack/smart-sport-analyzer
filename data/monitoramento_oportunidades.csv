@@ -1773,4 +1773,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722715-4,2026-12-20 12:22:46,19722715,Aberdeen x Celtic,22,4,0 x 0,BAIXA,Celtic,65.3,30.6,50.0,65.0,2.0,AO_VIVO,,,,ALTA,100.0,,0
 19722715-5,2026-12-20 12:32:46,19722715,Aberdeen x Celtic,29,5,0 x 1,PÓS_GOL,Celtic,60.7,21.4,50.0,64.0,3.0,AO_VIVO,,,,ALTA,100.0,,1
 19722715-7,2026-12-20 12:57:46,19722715,Aberdeen x Celtic,35,7,0 x 2,PÓS_GOL,Celtic,61.5,23.0,50.0,63.0,4.0,AO_VIVO,,,,ALTA,100.0,,2
-19722715-9,2026-12-20 13:07:46,19722715,Aberdeen x Celtic,46,9,0 x 2,BAIXA,Celtic,61.5,23.0,50.0,63.0,4.0,AO_VIVO,,,,ALTA,100.0,,4
+19722715-9,2026-12-20 13:12:46,19722715,Aberdeen x Celtic,46,9,0 x 2,BAIXA,Celtic,58.9,17.8,50.0,60.0,4.0,AO_VIVO,,,,ALTA,100.0,,4
