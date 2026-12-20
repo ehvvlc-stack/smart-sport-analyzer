@@ -1786,3 +1786,4 @@ id_snapshot,data_hora,fixture_id,jogo,minuto,bucket_5min,placar,nivel,time_desta
 19722711-12,2026-12-20 15:57:46,19722711,Rangers x Hearts,62,12,4 x 0,BAIXA,Rangers,51.6,3.2,50.0,47.0,1.0,AO_VIVO,,,,ALTA,100.0,,14
 19722711-14,2026-12-20 16:02:46,19722711,Rangers x Hearts,72,14,4 x 0,BAIXA,Rangers,52.0,4.0,50.0,47.0,2.0,AO_VIVO,,,,ALTA,100.0,,15
 19722711-15,2026-12-20 16:12:46,19722711,Rangers x Hearts,79,15,4 x 1,PÓS_GOL,Hearts,50.7,1.4,50.0,55.0,0.0,AO_VIVO,,,,ALTA,100.0,,19
+19722711-17,2026-12-20 16:17:46,19722711,Rangers x Hearts,87,17,4 x 1,BAIXA,Hearts,50.7,1.4,50.0,55.0,0.0,AO_VIVO,,,,ALTA,100.0,,21
